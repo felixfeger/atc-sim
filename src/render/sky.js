@@ -1,0 +1,25 @@
+// Sky dome with day/dusk/night gradient, sun disc, stars, fog by visibility, drifting clouds, rain. One update per frame.
+import * as THREE from 'three';
+const C=(h)=>new THREE.Color(h),DAYT=C(0x2f64b0),DAYH=C(0xaecbe6),NITT=C(0x01030a),NITH=C(0x0a1020),DUSK=C(0xe08a4a),GREY=C(0x8a949c),tt=new THREE.Color(),th=new THREE.Color();
+export class Sky{
+  constructor(S){this.S=S;this.hemi=new THREE.HemisphereLight(0xffffff,0x556655,1);this.sun=new THREE.DirectionalLight(0xffffff,1);S.add(this.hemi,this.sun);S.fog=new THREE.Fog(0x9fc6e6,5000,25000);
+    this.dome=new THREE.Mesh(new THREE.SphereGeometry(30000,24,14),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new THREE.Color()},hor:{value:new THREE.Color()}},
+      vertexShader:'varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 top;uniform vec3 hor;varying float h;void main(){float t=clamp(h*1.7,0.,1.);gl_FragColor=vec4(mix(hor,top,pow(t,.65)),1.);}'}));this.dome.renderOrder=-10;S.add(this.dome);
+    const sc=document.createElement('canvas');sc.width=sc.height=128;const sx=sc.getContext('2d'),sg=sx.createRadialGradient(64,64,4,64,64,64);sg.addColorStop(0,'rgba(255,250,230,1)');sg.addColorStop(.15,'rgba(255,240,200,.9)');sg.addColorStop(1,'rgba(255,220,160,0)');sx.fillStyle=sg;sx.fillRect(0,0,128,128);
+    this.sunSp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false,fog:false}));this.sunSp.scale.set(5000,5000,1);S.add(this.sunSp);
+    const sp=[];for(let i=0;i<700;i++){const a=Math.random()*6.283,e=Math.random()*1.4+.05,r=28500;sp.push(Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r)}const sgm=new THREE.BufferGeometry();sgm.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+    this.stars=new THREE.Points(sgm,new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,fog:false,transparent:true,depthWrite:false}));S.add(this.stars);
+    const N=1200;this.rp=new Float32Array(N*3);for(let i=0;i<N;i++){this.rp[i*3]=(Math.random()-.5)*300;this.rp[i*3+1]=Math.random()*150;this.rp[i*3+2]=(Math.random()-.5)*300}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(this.rp,3));this.rain=new THREE.Points(g,new THREE.PointsMaterial({color:0xbcd0e0,size:1.6,sizeAttenuation:false,transparent:true,opacity:.6}));this.rain.frustumCulled=false;S.add(this.rain);
+    const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const tex=new THREE.CanvasTexture(c);
+    this.clouds=[];for(let i=0;i<40;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,fog:false}));s.position.set((Math.random()-.5)*20000,1500+Math.random()*700,(Math.random()-.5)*20000);s.scale.set(2500+Math.random()*2500,900,1);S.add(s);this.clouds.push(s)}}
+  update(wx,dt,cam){const d=wx.daylight,cl=wx.cloud,a=((wx.h-6)/12)*Math.PI,low=1-Math.min(1,Math.abs(Math.sin(a))*3);
+    tt.copy(NITT).lerp(DAYT,d);th.copy(NITH).lerp(DAYH,d).lerp(DUSK,low*.55*(d>.02?1:0)*(1-cl*.6));tt.lerp(GREY.clone().multiplyScalar(.2+.8*d),cl*.55);th.lerp(GREY.clone().multiplyScalar(.2+.8*d),cl*.5);
+    this.dome.material.uniforms.top.value.copy(tt);this.dome.material.uniforms.hor.value.copy(th);this.dome.position.copy(cam.position);this.S.background=th.clone();this.S.fog.color.copy(th);
+    const far=Math.max(900,Math.min(25000,wx.vis*2200+600));this.S.fog.far=far;this.S.fog.near=far*.12;
+    const sd=new THREE.Vector3(-Math.cos(a),Math.max(.03,Math.sin(a)),.45).normalize();this.sun.position.copy(sd).multiplyScalar(3000);this.sunSp.position.copy(cam.position).addScaledVector(sd,26000);this.sunSp.visible=d>.05&&cl<.8;this.sunSp.material.opacity=1-cl;
+    this.stars.position.copy(cam.position);this.stars.visible=d<.25&&cl<.7;this.stars.material.opacity=1-d*4;
+    this.hemi.intensity=.18+.85*d*(1-.35*cl);this.sun.intensity=.95*d*(1-.7*cl);this.sun.color.copy(C(0xffffff).lerp(DUSK,low*.5));
+    const w=wx.wind,wr=(w.dir+180)*Math.PI/180,vx=Math.sin(wr)*w.spd*.5,vz=-Math.cos(wr)*w.spd*.5;
+    this.clouds.forEach(s=>{s.material.opacity=.7*cl*(.25+.75*d);s.visible=cl>.15;s.position.x+=vx*dt*8;s.position.z+=vz*dt*8;if(Math.abs(s.position.x-cam.position.x)>11000)s.position.x=cam.position.x-Math.sign(s.position.x-cam.position.x)*10500;if(Math.abs(s.position.z-cam.position.z)>11000)s.position.z=cam.position.z-Math.sign(s.position.z-cam.position.z)*10500});
+    this.rain.visible=wx.rain>.05;if(this.rain.visible){this.rain.material.opacity=.25+.5*wx.rain;const p=this.rp;for(let i=0;i<p.length;i+=3){p[i+1]-=22*dt;p[i]+=vx*dt*.3;if(p[i+1]<0)p[i+1]+=150}this.rain.geometry.attributes.position.needsUpdate=true;this.rain.position.set(cam.position.x,cam.position.y-60,cam.position.z)}}}

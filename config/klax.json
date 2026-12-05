@@ -1,0 +1,50 @@
+{
+ "icao": "KLAX",
+ "center": [
+  -118.4081,
+  33.9425
+ ],
+ "arr": "24R",
+ "dep": "24L",
+ "exitSide": -1,
+ "holdSide": -1,
+ "holdOffset": 120,
+ "freqs": {
+  "twr": 133.9,
+  "twrs": 120.95,
+  "gnd": 121.65,
+  "gnds": 121.75,
+  "cld": 120.35,
+  "atis": 133.8,
+  "atisd": 135.65,
+  "app": 124.9,
+  "dep": 124.3
+ },
+ "note": "Frequencies: FAA data via AirNav/LAFD/RadioReference. ATIS arr 133.8, dep 135.65; Clearance 120.35; Ground N 121.65, S 121.75; Tower N 133.9, S 120.95; SoCal 124.9 (arrivals), 124.3 (departures west). Game use only.",
+ "tower": {
+  "note": "Placed between the north and south complexes (FAA/ATSB: tower is centrally located between the complexes); exact position not surveyed",
+  "height": 84
+ },
+ "complexes": {
+  "N": {
+   "arr": "24R",
+   "dep": "24L",
+   "exitSide": -1,
+   "holdSide": -1,
+   "twr": "twr",
+   "gnd": "gnd",
+   "chT": "TWR",
+   "chG": "GND"
+  },
+  "S": {
+   "arr": "25L",
+   "dep": "25R",
+   "exitSide": 1,
+   "holdSide": 1,
+   "twr": "twrs",
+   "gnd": "gnds",
+   "chT": "TWRS",
+   "chG": "GNDS"
+  }
+ }
+}

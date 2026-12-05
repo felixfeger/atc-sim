@@ -1,0 +1,8 @@
+import {connectGates} from '../../src/geo/airport.js';
+// Synthetic airport (same data shape as buildAirport output) for offline play and tests. NOT LAX geometry.
+export function demoAirport(){
+  const th=250*Math.PI/180,d=[Math.sin(th),-Math.cos(th)],n=[-d[1],d[0]],P=(s,l)=>[d[0]*s+n[0]*l,d[1]*s+n[1]*l];
+  const mkr=(ids,l,key)=>{const a=P(0,l),b=P(3500,l);return{key,ids,a,b,w:45}};
+  const ends={'24R':{T:P(0,110),dir:d,len:3500,w:45,rwy:'06L/24R'},'06L':{T:P(3500,110),dir:[-d[0],-d[1]],len:3500,w:45,rwy:'06L/24R'},'24L':{T:P(0,-110),dir:d,len:3500,w:45,rwy:'06R/24L'},'06R':{T:P(3500,-110),dir:[-d[0],-d[1]],len:3500,w:45,rwy:'06R/24L'},'25R':{T:P(0,-1300),dir:d,len:3500,w:45,rwy:'07L/25R'},'07L':{T:P(3500,-1300),dir:[-d[0],-d[1]],len:3500,w:45,rwy:'07L/25R'},'25L':{T:P(0,-1520),dir:d,len:3500,w:45,rwy:'07R/25L'},'07R':{T:P(3500,-1520),dir:[-d[0],-d[1]],len:3500,w:45,rwy:'07R/25L'}};
+  const taxi=[{ref:'K',pts:[P(-300,0),P(3800,0)]},{ref:'J',pts:[P(-300,-1410),P(3800,-1410)]},{ref:'M',pts:[P(-300,-1180),P(3800,-1180)]},{ref:'H',pts:[P(1500,-700),P(1500,-1410)]},{ref:'A',pts:[P(-300,-300),P(3800,-300)]},{ref:'E',pts:[P(-300,260),P(3800,260)]},{ref:'C',pts:[P(1500,260),P(1500,-300)]},{ref:'B',pts:[P(-40,-300),P(-40,-230)]},{ref:'D',pts:[P(1500,-300),P(1500,-700)]},{ref:'F',pts:[P(1000,-700),P(2100,-700)]}];
+  return connectGates({ends,rwys:[mkr(['06L','24R'],110,'06L/24R'),mkr(['06R','24L'],-110,'06R/24L'),mkr(['07L','25R'],-1300,'07L/25R'),mkr(['07R','25L'],-1520,'07R/25L')],taxi,gates:[1,2,3,4,5,6].map(i=>({ref:String(70+i),pt:P(1100+i*150,-780)})),aprons:[],buildings:[{pts:[P(1100,-840),P(2100,-840),P(2100,-900),P(1100,-900)],h:22}],center:[-118.4081,33.9425]})}

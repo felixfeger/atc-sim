@@ -1,0 +1,32 @@
+// Procedural, tileable-ish canvas textures (no external assets, so no licensing issues): asphalt, runway/taxiway markings, concrete, grass, water, glass facades.
+import * as THREE from 'three';
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},R=Math.random;
+const T=(c,rep=true)=>{const t=new THREE.CanvasTexture(c);if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.colorSpace=THREE.SRGBColorSpace;return t};
+const speck=(g,w,h,n,cols,a,s=1.5)=>{for(let i=0;i<n;i++){g.fillStyle=cols[(R()*cols.length)|0];g.globalAlpha=a*R();g.fillRect(R()*w,R()*h,s*(.5+R()),s*(.5+R()))}g.globalAlpha=1};
+const blot=(g,w,h,n,col,r,a)=>{for(let i=0;i<n;i++){const x=R()*w,y=R()*h,rr=r*(.4+R()),gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=a*R();g.fillStyle=gr;g.fillRect(x-rr,y-rr,rr*2,rr*2)}g.globalAlpha=1};
+const asphalt=(g,w,h,base)=>{g.fillStyle=base;g.fillRect(0,0,w,h);blot(g,w,h,40,'#1c1e20',w*.25,.5);blot(g,w,h,30,'#5a5e62',w*.2,.35);speck(g,w,h,w*h/6,['#15171a','#6d7176','#2a2d31'],.55,1.3)};
+export const taxiTex=()=>{const c=mk(128,256),g=c.getContext('2d');asphalt(g,128,256,'#3b3e42');blot(g,128,256,10,'#111',30,.5);g.fillStyle='#e3b505';g.fillRect(62,0,3,256);g.fillRect(5,0,2,256);g.fillRect(121,0,2,256);return T(c)};
+export const runwayTex=()=>{const c=mk(256,256),g=c.getContext('2d');asphalt(g,256,256,'#2f3236');
+  for(const x of[92,150]){g.fillStyle='#0c0d0e';for(let i=0;i<14;i++){g.globalAlpha=.12+.1*R();g.fillRect(x+R()*10,R()*256,6+R()*8,20+R()*60)}}g.globalAlpha=1;
+  g.fillStyle='#ececec';g.fillRect(5,0,5,256);g.fillRect(246,0,5,256);g.fillRect(126,0,5,153);speck(g,256,256,1200,['#2f3236'],.5,1.2);return T(c)};
+const bars=(n,w,h,x0,step,bw,skip=[])=>{const c=mk(w,h),g=c.getContext('2d');g.fillStyle='#ececec';for(let i=0;i<n;i++)if(!skip.includes(i))g.fillRect(x0+i*step,0,bw,h);return c};
+export const thrTex=()=>{const t=T(bars(12,256,64,8,20,10,[5,6]),false);return t};
+export const tdzTex=()=>{const c=mk(256,64),g=c.getContext('2d');g.fillStyle='#ececec';for(const x of[70,92,138,160])g.fillRect(x,0,12,64);return T(c,false)};
+export const aimTex=()=>{const c=mk(256,64),g=c.getContext('2d');g.fillStyle='#ececec';g.fillRect(40,0,70,64);g.fillRect(146,0,70,64);return T(c,false)};
+export const concreteTex=()=>{const c=mk(128,128),g=c.getContext('2d');g.fillStyle='#a2a29d';g.fillRect(0,0,128,128);blot(g,128,128,25,'#7e7e78',30,.4);blot(g,128,128,12,'#c8c8c2',26,.3);speck(g,128,128,1600,['#6d6d68','#bdbdb7'],.4,1.2);g.fillStyle='#6a6a65';g.fillRect(0,0,128,2);g.fillRect(0,0,2,128);g.fillRect(0,64,128,1);g.fillRect(64,0,1,128);return T(c)};
+export const grassTex=()=>{const c=mk(256,256),g=c.getContext('2d');g.fillStyle='#6f8454';g.fillRect(0,0,256,256);blot(g,256,256,50,'#566b3d',50,.5);blot(g,256,256,40,'#8a9a62',40,.4);blot(g,256,256,8,'#8c7a55',30,.25);speck(g,256,256,5000,['#4b6034','#93a56a','#5f7845'],.5,1.6);return T(c)};
+export const waterTex=()=>{const c=mk(256,256),g=c.getContext('2d');g.fillStyle='#2b6c9c';g.fillRect(0,0,256,256);blot(g,256,256,40,'#1e5580',60,.5);blot(g,256,256,40,'#4b8fbd',40,.35);speck(g,256,256,1500,['#9cc7e6'],.3,2);return T(c)};
+export const glassTex=()=>{const c=mk(256,256),g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#5b7f9b');gr.addColorStop(.5,'#2f4a63');gr.addColorStop(1,'#445f78');g.fillStyle=gr;g.fillRect(0,0,256,256);blot(g,256,256,10,'#a9c4da',60,.25);
+  g.fillStyle='#1b232b';for(let x=0;x<256;x+=64)g.fillRect(x,0,3,256);for(let y=0;y<256;y+=128)g.fillRect(0,y,256,5);g.fillStyle='#cfd5da';g.fillRect(0,120,256,14);return T(c)};
+export const wallTex=()=>{const c=mk(256,256),g=c.getContext('2d');g.fillStyle='#b4b9bd';g.fillRect(0,0,256,256);blot(g,256,256,30,'#8d9398',50,.35);speck(g,256,256,2500,['#7d8388','#d3d7da'],.4,1.3);g.fillStyle='#7c8388';for(let x=0;x<256;x+=85)g.fillRect(x,0,2,256);g.fillRect(0,128,256,2);g.fillStyle='#4a5560';for(let x=10;x<256;x+=43)g.fillRect(x,40,20,34);return T(c)};
+export const roofTex=()=>{const c=mk(128,128),g=c.getContext('2d');g.fillStyle='#7f8387';g.fillRect(0,0,128,128);speck(g,128,128,3000,['#5d6165','#9ea2a6','#4a4e52'],.6,1.4);return T(c)};
+
+const hs=(g,w,h,n,cols,rw,rh)=>{for(let i=0;i<n;i++){g.fillStyle=cols[(R()*cols.length)|0];g.fillRect(R()*w,R()*h,rw*(.6+R()*.8),rh*(.6+R()*.8))}};
+export const dryTex=()=>{const c=mk(256,256),g=c.getContext('2d');g.fillStyle='#8a8a5c';g.fillRect(0,0,256,256);blot(g,256,256,50,'#6f7a47',55,.5);blot(g,256,256,40,'#a39a68',45,.45);blot(g,256,256,10,'#7a6a48',30,.3);speck(g,256,256,5000,['#5e6b3c','#b0a875','#757a4a'],.5,1.6);return T(c)};
+export const suburbTex=()=>{const c=mk(256,256),g=c.getContext('2d');g.fillStyle='#6f8556';g.fillRect(0,0,256,256);blot(g,256,256,30,'#58703f',40,.4);g.fillStyle='#4a4d52';for(let x=0;x<256;x+=64)g.fillRect(x,0,5,256);for(let y=0;y<256;y+=64)g.fillRect(0,y,256,5);
+  for(let bx=0;bx<4;bx++)for(let by=0;by<4;by++)for(let i=0;i<6;i++){const x=bx*64+9+(i%3)*18,y=by*64+10+((i/3)|0)*24;g.fillStyle=['#c9b8a6','#b86f4e','#d9d3c8','#9c9a96','#a8553a'][(R()*5)|0];g.fillRect(x,y,12+R()*3,10+R()*3)}return T(c)};
+export const commTex=()=>{const c=mk(256,256),g=c.getContext('2d');g.fillStyle='#8b9096';g.fillRect(0,0,256,256);hs(g,256,256,22,['#b5b9bd','#9ba0a5','#c9ccd0','#6d7277'],60,40);g.fillStyle='#3b3f44';for(let i=0;i<6;i++)g.fillRect(R()*200,R()*200,50,30);speck(g,256,256,1800,['#5d6166','#c8cbce'],.4,1.3);return T(c)};
+export const indTex=()=>{const c=mk(256,256),g=c.getContext('2d');g.fillStyle='#868b90';g.fillRect(0,0,256,256);hs(g,256,256,14,['#d0d3d6','#a7abaf','#c3c6c9'],80,50);speck(g,256,256,1500,['#5d6166'],.4,1.3);return T(c)};
+export const woodTex=()=>{const c=mk(256,256),g=c.getContext('2d');g.fillStyle='#3f5b33';g.fillRect(0,0,256,256);blot(g,256,256,120,'#2c4425',14,.6);blot(g,256,256,80,'#587a43',11,.5);speck(g,256,256,3000,['#243b1f','#6a8f52'],.5,2);return T(c)};
+export const sandTex=()=>{const c=mk(256,256),g=c.getContext('2d');g.fillStyle='#d8c999';g.fillRect(0,0,256,256);blot(g,256,256,30,'#c2b07c',40,.4);speck(g,256,256,4000,['#b8a672','#e8dcb6'],.5,1.4);return T(c)};
+export const roadTex=()=>{const c=mk(64,128),g=c.getContext('2d');g.fillStyle='#3a3d41';g.fillRect(0,0,64,128);speck(g,64,128,800,['#222','#666'],.5,1.2);g.fillStyle='#d9d9d2';g.fillRect(31,0,2,64);g.fillRect(4,0,1.5,128);g.fillRect(58,0,1.5,128);return T(c)};

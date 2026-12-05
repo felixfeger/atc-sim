@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LAX Tower</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#0b1117;--pn:#141c25;--pn2:#1b2632;--ln:#2b3a49;--tx:#e8eff5;--mu:#9bb0c2;--ac:#4cc3ff;--ok:#5fe39b;--wr:#ffd166;--bad:#ff6b5e}
+*{box-sizing:border-box}html{font-size:clamp(12px,1.65vh,15px)}body{margin:0;height:100vh;height:100dvh;background:var(--bg);color:var(--tx);font:1rem/1.4 system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;cursor:grab}#c:active{cursor:grabbing}
+/* Everything sits in one grid that always fits the window: header | columns | footer. Columns shrink and scroll inside themselves, so nothing is ever covered. */
+#app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(190px,18vw) minmax(0,1fr) minmax(260px,26vw);grid-template-rows:auto minmax(0,1fr) auto;gap:6px;padding:6px;pointer-events:none}
+#app>*{pointer-events:auto;min-width:0;min-height:0}#mid{pointer-events:none;position:relative}
+.card{background:rgba(20,28,37,.94);border:1px solid var(--ln);border-radius:10px;padding:.55rem .7rem;overflow:auto}
+.card h3{margin:0 0 .3rem;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mu)}
+#top{grid-column:1/-1;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;padding:.3rem .6rem;overflow:visible}.brand{letter-spacing:.06em}.sp{flex:1}
+.pill{background:var(--pn2);border:1px solid var(--ln);border-radius:999px;padding:.1rem .6rem;white-space:nowrap}
+button,select,input{background:var(--pn2);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:.35rem .6rem;cursor:pointer;font:inherit}
+input[type=number]{width:4.6rem;cursor:text}input[type=checkbox]{width:auto}
+button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.35;cursor:not-allowed}button.on{background:#17415a;border-color:var(--ac)}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.col{display:flex;flex-direction:column;gap:6px;overflow:hidden}.col>.card{flex:0 1 auto}.col>.grow{flex:1 1 0;min-height:4rem}
+#next{border-color:var(--ac);cursor:pointer;flex:0 0 auto}#nextTxt{font-size:1.05rem}
+.s{padding:.3rem .5rem;border:1px solid var(--ln);border-radius:8px;margin-bottom:4px;cursor:pointer;background:var(--pn2)}.s.sel{border-color:#fff;background:#1d3a50}.s.off{opacity:.6}.s.em{border-color:var(--bad)}
+.s b{font-size:1.05rem}.ask{color:var(--wr);font-size:.88rem}.grp{color:var(--mu);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin:.4rem 0 .25rem}
+.badge{display:inline-block;border-radius:6px;padding:0 .4rem;font-size:.8rem;background:#2b3a49;margin-left:.3rem}.badge.you{background:#12506f}.badge.bad{background:#7a1f18}.mu{color:var(--mu)}
+#sel .big{font-size:1.3rem;font-weight:700}#sel table{width:100%;font-size:.9rem;border-collapse:collapse}#sel td:last-child{text-align:right;font-family:ui-monospace,monospace}
+.tabs{display:flex;gap:6px;margin-bottom:6px}.tabs button{flex:1}
+.rw{position:relative;width:100%;aspect-ratio:1.3;max-height:34vh}.rw canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:8px;border:1px solid var(--ln)}
+#chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px}.chip{display:flex;align-items:center;gap:.35rem;padding:.15rem .45rem;font-size:.78rem;border-radius:8px;border:1px solid var(--ln);background:var(--pn2);cursor:pointer;opacity:.55}.chip.tuned{opacity:1}.chip.on{border-color:var(--ac);background:#17415a}.chip .f{font-family:ui-monospace,monospace;color:var(--mu)}
+.chip .spk{border:0;padding:0 .2rem;background:none}.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--wr);display:none}.chip.un .dot{display:block}
+#log{overflow:auto;flex:1;min-height:3rem;font:.82rem/1.4 ui-monospace,monospace}#log div{padding:1px 0}.pil{color:var(--wr)}.ctl{color:var(--ac)}.tag{color:var(--mu)}
+#attr{font-size:.7rem;color:var(--mu);margin-top:4px;flex:0 0 auto}
+#cmd{grid-column:1/-1;display:flex;gap:.5rem 1rem;flex-wrap:wrap;align-items:center;padding:.4rem .6rem;max-height:28vh}.grpc{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}.grpc>span{color:var(--mu);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}
+#cmd button{font-weight:600;padding:.3rem .55rem}#cmd kbd{opacity:.65;font-weight:400;margin-left:.3rem}#cmd label{font-size:.85rem;color:var(--mu);display:flex;align-items:center;gap:.25rem}
+.hl{outline:3px solid var(--wr);box-shadow:0 0 14px var(--wr);animation:p 1s infinite alternate}@keyframes p{to{box-shadow:0 0 2px var(--wr)}}
+#tut{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(520px,100%);max-height:48%;border-color:var(--wr);pointer-events:auto;z-index:5}#tut h4{margin:0;font-size:.72rem;color:var(--wr);letter-spacing:.08em;text-transform:uppercase}
+#tut .t{font-size:1.1rem;font-weight:700;margin:.1rem 0}#tut .b{display:flex;gap:6px;margin-top:.4rem;flex-wrap:wrap}#tut.min .body{display:none}
+#audio{position:fixed;top:3rem;right:.6rem;z-index:6;display:flex;flex-direction:column;gap:.35rem;pointer-events:auto;width:min(340px,90vw)}#audio[hidden]{display:none}#audio label{display:flex;gap:.4rem;align-items:center;font-size:.9rem}
+#hint3d{position:absolute;left:50%;top:2px;transform:translateX(-50%);background:rgba(10,15,20,.6);padding:2px 10px;border-radius:999px;color:var(--mu);font-size:.75rem;white-space:nowrap}
+#rBig{position:absolute;inset:0;width:100%;height:100%;pointer-events:auto;display:none;border-radius:10px;border:1px solid var(--ln)}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(#1b2d3f,#070b10);z-index:9;overflow:auto}#menu .card{width:min(540px,94vw);padding:1.4rem}#menu h1{margin:0 0 .2rem}#menu label{display:flex;justify-content:space-between;align-items:center;margin:.5rem 0}
+#menu .go{width:100%;padding:.7rem;font-size:1.05rem;margin-top:.5rem}#menu .go.pri{background:#17506f;border-color:var(--ac)}#err{color:var(--bad);margin-top:.5rem;white-space:pre-wrap}#roleinfo{font-size:.85rem;color:var(--mu);margin:-.2rem 0 .4rem}
+</style></head><body><canvas id="c"></canvas>
+<div id="app" hidden>
+<header id="top" class="card"><b class="brand">LAX</b><span class="pill" id="rolepill"></span><span class="pill" id="wx"></span><span class="pill" id="clk"></span><span class="pill">Score <b id="sc">0</b></span><span class="sp"></span>
+<div class="seg" title="Simulation speed"><button data-sp="1">1×</button><button data-sp="2" class="on">2×</button><button data-sp="4">4×</button></div><button id="pz">Pause</button><button id="cam" data-hl="view">Free cam</button><button id="aud">Audio</button><button id="sv">Save</button><button id="ld">Load</button><input type="file" id="fi" accept=".json" hidden></header>
+<div id="audio" class="card" hidden><h3>Audio</h3><label><input type="checkbox" id="aCtl" checked> Speak controller lines (my commands + AI controllers)</label><label><input type="checkbox" id="aPil" checked> Speak pilots</label><label><input type="checkbox" id="aSt" checked> Radio static</label><label>Volume <input type="range" id="aVol" min="0" max="1" step=".1" value="1"></label><button id="aTest">Test voice</button></div>
+<aside id="left" class="col"><section class="card" id="next" title="Click to select this aircraft"><h3>Next action</h3><div id="nextTxt"></div></section><section class="card grow"><h3>Traffic</h3><div id="strips"></div></section><section class="card" id="selcard" style="max-height:34%"><h3>Selected</h3><div id="sel"></div></section></aside>
+<main id="mid"><div id="hint3d">W A S D walk · drag to look · scroll to zoom · click an aircraft to select</div><canvas id="rBig"></canvas><div id="tut" class="card" hidden></div></main>
+<aside id="right" class="col"><section class="card"><div class="tabs"><button id="tab-air" data-hl="tab-air" class="on">Air radar</button><button id="tab-ground" data-hl="tab-ground">Ground radar</button><select id="rng" title="Air radar range"><option>10</option><option selected>20</option><option>40</option></select></div><div class="rw"><canvas id="rAir"></canvas><canvas id="rGnd" hidden></canvas></div></section>
+<section class="card grow" data-hl="radio" style="display:flex;flex-direction:column"><h3>Radio: you hear only tuned frequencies</h3><div id="chips"></div><div id="log"></div><div id="attr">Map © OpenStreetMap contributors · OpenFreeMap © OpenMapTiles · fictional traffic</div></section></aside>
+<footer id="cmd" class="card"></footer></div>
+<div id="menu"><div class="card"><h1>LAX Tower</h1><div class="mu" style="margin-bottom:.6rem">Los Angeles International (KLAX) · air traffic control simulator</div>
+<label>Your position<select id="role"><option value="LC">Local Control (Tower 133.900)</option><option value="GC">Ground Control (121.650)</option><option value="APP">SoCal TRACON (124.900 / 124.300)</option></select></label><div id="roleinfo"></div>
+<label id="cxrow">Complex<select id="cxs"><option value="N">North (Tower 133.900 · Ground 121.650)</option><option value="S">South (Tower 120.950 · Ground 121.750)</option></select></label>
+<label>Difficulty<select id="dif"><option value="0">Easy · light traffic</option><option value="1" selected>Medium</option><option value="2">Hard · heavy traffic</option></select></label>
+<label>Weather<select id="wxp"><option value="clear">Clear</option><option value="overcast">Overcast</option><option value="rain">Rain</option><option value="fog">Fog (low visibility)</option></select></label>
+<label>Time of day<select id="hr"><option value="12">Midday</option><option value="18.5">Dusk</option><option value="23">Night</option><option value="6.2">Dawn</option></select></label>
+<button class="go pri" id="goTut">Start tutorial for this position</button><button class="go" id="goFree">Free play</button><button class="go" id="goLoad">Load saved game…</button><div id="err"></div><div class="mu" id="status" style="margin-top:.5rem"></div></div></div>
+<script type="module" src="src/main.js"></script></body></html>
